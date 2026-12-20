@@ -1,6 +1,7 @@
 
 import { CalendarCheck, PanelLeft, UserCircle2 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { LogoutButton } from '../auth/LogoutButton';
 
 type HeaderProps = {
   dueCount?: number;
@@ -48,6 +49,8 @@ export default function Header({
           <View className="h-1.5 w-1.5 rounded-full bg-primary" />
         )}
       </Pressable>
+
+      <LogoutButton />
 
       <Pressable
         onPress={onOpenProfile}

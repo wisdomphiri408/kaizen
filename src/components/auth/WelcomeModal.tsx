@@ -1,6 +1,8 @@
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, ScrollView, Text, View } from 'react-native';
@@ -34,6 +36,8 @@ function GoogleLogo({ size = 20 }: { size?: number }) {
 
 export default function WelcomeModal() {
   const router = useRouter();
+  const db = useSQLiteContext();
+  const { setSession, setHasLocalProfile } = useAuth();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -72,7 +76,49 @@ export default function WelcomeModal() {
         const refresh_token = params.get('refresh_token');
 
         if (access_token && refresh_token) {
-          await supabase.auth.setSession({ access_token, refresh_token });
+          const { data: sessionData, error: sessionError } =
+            await supabase.auth.setSession({ access_token, refresh_token });
+
+          if (sessionError) throw sessionError;
+
+          const session = sessionData.session;
+          if (!session) {
+            throw new Error('Could not establish an authenticated session.');
+          }
+
+          const profile = {
+            id: session.user.id,
+            full_name:
+              session.user.user_metadata?.full_name ??
+              session.user.user_metadata?.name ??
+              null,
+            avatar_url:
+              session.user.user_metadata?.avatar_url ??
+              session.user.user_metadata?.picture ??
+              null,
+          };
+
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .upsert(profile, { onConflict: 'id' });
+
+          if (profileError) {
+            throw new Error(
+              `Cloud profile creation failed: ${profileError.message}`
+            );
+          }
+
+          await db.runAsync(
+            `INSERT INTO profiles (id, full_name, avatar_url)
+             VALUES (?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               full_name = excluded.full_name,
+               avatar_url = excluded.avatar_url`,
+            [profile.id, profile.full_name, profile.avatar_url]
+          );
+
+          setSession(session);
+          setHasLocalProfile(true);
         }
       }
     } catch (error: any) {
