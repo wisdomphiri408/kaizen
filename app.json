@@ -1,38 +1,55 @@
 {
   "expo": {
-    "name": "kaizen",
-    "slug": "kaizen",
+    "name": "Mivon",
+    "slug": "mivon",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "kaizen",
+    "icon": "./assets/images/mivon-icon.png",
+    "scheme": "mivon",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/mivon-icon.png",
+      "bundleIdentifier": "com.wisdomphiri.mivon"
     },
     "android": {
-      "package": "com.wisdomphiri.kaizen",
+      "package": "com.wisdomphiri.mivon",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/kaizen-logo-transparent.png"
+        "foregroundImage": "./assets/images/mivon-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/mivon-icon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#E6F4FE",
+          "image": "./assets/images/mivon-splash-light.png",
+          "imageWidth": 75,
+          "dark": {
+            "backgroundColor": "#252729",
+            "image": "./assets/images/mivon-splash-dark.png"
+          }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "light"
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
