@@ -1,5 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import * as SQLite from "expo-sqlite";
+import { useSQLiteContext } from "expo-sqlite";
 import { CalendarCheck, PanelLeft, UserCircle2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
@@ -16,9 +16,8 @@ type User = {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  local_avatar_uri: string | null;
 };
-
-const db = SQLite.openDatabaseSync("mivon.db");
 
 export default function Header({
   dueCount = 12,
@@ -27,29 +26,39 @@ export default function Header({
   onOpenProfile,
 }: HeaderProps) {
   const [profile, setProfile] = useState<User | null>(null);
+  const db = useSQLiteContext();
   const { session } = useAuth();
   const authUser = session?.user ?? null;
+
   useEffect(() => {
     if (!authUser?.id) {
-      setProfile(null);
       return;
     }
 
+    let isCurrent = true;
     const userId = authUser.id;
 
     async function fetchUser() {
       const rows = await db.getFirstAsync<User>(
-        "SELECT id, full_name, avatar_url FROM profiles WHERE ID = ?",
+        "SELECT id, full_name, avatar_url, local_avatar_uri FROM profiles WHERE id = ?",
         [userId],
       );
 
-      setProfile(rows ?? null);
+      if (isCurrent) {
+        setProfile(rows ?? null);
+      }
     }
 
     fetchUser().catch(console.error);
-  }, [authUser?.id]);
 
-  console.log("user:", profile);
+    return () => {
+      isCurrent = false;
+    };
+  }, [authUser?.id, db]);
+
+  const activeProfile = profile?.id === authUser?.id ? profile : null;
+  const avatarUri =
+    activeProfile?.local_avatar_uri || activeProfile?.avatar_url;
 
   return (
     <View className="flex-row justify-between items-center bg-background px-4 pt-12 h-24">
@@ -91,11 +100,10 @@ export default function Header({
         className="h-10 w-10 items-center justify-center rounded-full active:bg-muted overflow-hidden"
         hitSlop={4}
       >
-        {profile?.avatar_url ? (
+        {avatarUri ? (
           <Image
-            source={{ uri: profile.avatar_url }}
+            source={{ uri: avatarUri }}
             style={{ width: 30, height: 30, borderRadius: 20 }}
-            onLoad={() => console.log("avatar loaded")}
             onError={(e) => console.log("avatar error:", e.nativeEvent)}
           />
         ) : (

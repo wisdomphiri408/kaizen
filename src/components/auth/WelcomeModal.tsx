@@ -1,13 +1,21 @@
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/context/AuthContext';
-import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, ScrollView, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { supabase } from '../../../lib/supabase';
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { downloadProfileImage } from "@/services/storage/profiles/download";
+import * as Linking from "expo-linking";
+import { useRouter } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import * as WebBrowser from "expo-web-browser";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Modal,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { supabase } from "../../../lib/supabase";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -39,6 +47,7 @@ export default function WelcomeModal() {
   const db = useSQLiteContext();
   const { setSession, setHasLocalProfile } = useAuth();
   const [loading, setLoading] = useState(false);
+  let localAvatarUri: string | null = null;
 
   useEffect(() => {
     WebBrowser.warmUpAsync();
@@ -52,10 +61,10 @@ export default function WelcomeModal() {
     setLoading(true);
 
     try {
-      const redirectTo = Linking.createURL('');
+      const redirectTo = Linking.createURL("");
 
       const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+        provider: "google",
         options: {
           redirectTo,
           skipBrowserRedirect: true,
@@ -63,17 +72,23 @@ export default function WelcomeModal() {
       });
 
       if (error || !data?.url) {
-        Alert.alert('Sign-In Error', error?.message || 'Could not start Google sign-in.');
+        Alert.alert(
+          "Sign-In Error",
+          error?.message || "Could not start Google sign-in.",
+        );
         return;
       }
 
-      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        redirectTo,
+      );
 
-      if (result.type === 'success' && result.url) {
+      if (result.type === "success" && result.url) {
         const url = new URL(result.url);
         const params = new URLSearchParams(url.hash.substring(1));
-        const access_token = params.get('access_token');
-        const refresh_token = params.get('refresh_token');
+        const access_token = params.get("access_token");
+        const refresh_token = params.get("refresh_token");
 
         if (access_token && refresh_token) {
           const { data: sessionData, error: sessionError } =
@@ -83,7 +98,7 @@ export default function WelcomeModal() {
 
           const session = sessionData.session;
           if (!session) {
-            throw new Error('Could not establish an authenticated session.');
+            throw new Error("Could not establish an authenticated session.");
           }
 
           const profile = {
@@ -98,23 +113,43 @@ export default function WelcomeModal() {
               null,
           };
 
+          if (profile.avatar_url) {
+            try {
+              localAvatarUri = await downloadProfileImage(
+                profile.avatar_url,
+                profile.id,
+              );
+            } catch (error) {
+              console.error("Profile image download failed:", error);
+            }
+          }
+
           const { error: profileError } = await supabase
-            .from('profiles')
-            .upsert(profile, { onConflict: 'id' });
+            .from("profiles")
+            .upsert(profile, { onConflict: "id" });
 
           if (profileError) {
             throw new Error(
-              `Cloud profile creation failed: ${profileError.message}`
+              `Cloud profile creation failed: ${profileError.message}`,
             );
           }
 
           await db.runAsync(
-            `INSERT INTO profiles (id, full_name, avatar_url)
-             VALUES (?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET
-               full_name = excluded.full_name,
-               avatar_url = excluded.avatar_url`,
-            [profile.id, profile.full_name, profile.avatar_url]
+            `INSERT INTO profiles (
+                id,
+                full_name,
+                avatar_url,
+                local_avatar_uri
+            )
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                full_name = excluded.full_name,
+                avatar_url = excluded.avatar_url,
+                local_avatar_uri = COALESCE(
+                  excluded.local_avatar_uri,
+                  profiles.local_avatar_uri
+                )`,
+            [profile.id, profile.full_name, profile.avatar_url, localAvatarUri],
           );
 
           setSession(session);
@@ -122,7 +157,10 @@ export default function WelcomeModal() {
         }
       }
     } catch (error: any) {
-      Alert.alert('Google Sign-In Error', error.message || 'Something went wrong');
+      Alert.alert(
+        "Google Sign-In Error",
+        error.message || "Something went wrong",
+      );
     } finally {
       setLoading(false);
     }
@@ -157,7 +195,7 @@ export default function WelcomeModal() {
             </Button>
 
             <Button
-              onPress={() => router.push('/register')}
+              onPress={() => router.push("/register")}
               className="bg-transparent border border-border rounded-3xl active:bg-black/5"
             >
               <Text className="text-foreground">Continue with Email</Text>
