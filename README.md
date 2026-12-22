@@ -1,56 +1,97 @@
-# Welcome to your Expo app 👋
+# Mivon
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Make Knowledge Stay.**
 
-## Get started
+Mivon is an offline-first learning and knowledge retention app designed to help you understand concepts deeply, remember what you learn, and build lasting knowledge through active recall and intelligent revision.
 
-1. Install dependencies
+Rather than simply helping you consume information, Mivon focuses on helping you retain it.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- **Active Recall** – Reinforce understanding by retrieving information from memory.
+- **Knowledge Tracking** – Track individual knowledge components and identify areas that need improvement.
+- **Intelligent Revision** – Resurface previously learned concepts at appropriate intervals.
+- **AI-Assisted Learning** – Generate questions, explanations, and learning materials.
+- **Offline-First Architecture** – Keep essential learning data accessible even without an internet connection.
+- **Cross-Platform** – Built with React Native and Expo for Android and iOS.
 
-   ```bash
-   npx expo start
-   ```
+## Tech Stack
 
-In the output, you'll find options to open the app in a
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application framework |
+| Expo | Development and native tooling |
+| TypeScript | Type safety |
+| Expo Router | File-based navigation |
+| NativeWind | Styling |
+| Supabase | Authentication, database and backend services |
+| SQLite | Local data persistence |
+| Python API | AI and learning-related backend functionality |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Getting Started
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Prerequisites
 
-## Get a fresh project
+- Node.js
+- npm
+- Android Studio (for Android emulator development)
+- Expo development build
 
-When you're ready, run:
+### Installation
+
+Clone the repository:
 
 ```bash
-npm run reset-project
+git clone <repository-url>
+cd kaizen
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Install dependencies:
 
-### Other setup steps
+```bash
+npm install
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Configure your environment variables using the project's environment configuration.
 
-## Learn more
+### Run the application
 
-To learn more about developing your project with Expo, look at the following resources:
+Start the Expo development server:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+For Android development:
 
-Join our community of developers creating universal apps.
+```bash
+npx expo run:android
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+You can also connect an existing development build to the Metro bundler.
+
+## Project Structure
+
+```text
+src/
+└── app/          # Application routes and screens
+
+assets/           # Images, icons and other assets
+android/          # Native Android project
+```
+
+## Development
+
+Mivon uses Expo Router for file-based navigation. Most application screens and routes are located inside `src/app`.
+
+The project is designed around modular development, keeping application functionality separate and maintainable as the platform grows.
+
+## Project Vision
+
+Learning doesn't end when you understand something. It ends when you can remember it, explain it, and apply it.
+
+Mivon aims to make that process more effective by combining learning science, intelligent revision, and accessible technology.
+
+---
+
+**Mivon** — Make Knowledge Stay.
