@@ -1,15 +1,16 @@
 import { useAuth } from "@/context/AuthContext";
 import { useSQLiteContext } from "expo-sqlite";
-import { CalendarCheck, PanelLeft, UserCircle2 } from "lucide-react-native";
+import { CalendarCheck, PanelLeft } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
-import { LogoutButton } from "../auth/LogoutButton";
+import { Pressable, Text, View } from "react-native";
+import ProfileMenu from "./ProfileMenu";
 
 type HeaderProps = {
   dueCount?: number;
   onOpenMenu?: () => void;
   onStartPractice?: () => void;
   onOpenProfile?: () => void;
+  onOpenSettings?: () => void;
 };
 
 type User = {
@@ -24,6 +25,7 @@ export default function Header({
   onOpenMenu,
   onStartPractice,
   onOpenProfile,
+  onOpenSettings,
 }: HeaderProps) {
   const [profile, setProfile] = useState<User | null>(null);
   const db = useSQLiteContext();
@@ -91,25 +93,11 @@ export default function Header({
         )}
       </Pressable>
 
-      <LogoutButton />
-
-      <Pressable
-        onPress={onOpenProfile}
-        accessibilityRole="button"
-        accessibilityLabel="Open profile"
-        className="h-10 w-10 items-center justify-center rounded-full active:bg-muted overflow-hidden"
-        hitSlop={4}
-      >
-        {avatarUri ? (
-          <Image
-            source={{ uri: avatarUri }}
-            style={{ width: 30, height: 30, borderRadius: 20 }}
-            onError={(e) => console.log("avatar error:", e.nativeEvent)}
-          />
-        ) : (
-          <UserCircle2 size={22} color="gray" strokeWidth={1.8} />
-        )}
-      </Pressable>
+      <ProfileMenu
+        avatarUri={avatarUri}
+        onOpenProfile={onOpenProfile}
+        onOpenSettings={onOpenSettings}
+      />
     </View>
   );
 }

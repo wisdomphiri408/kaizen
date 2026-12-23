@@ -74,7 +74,7 @@ export const NAV_THEME: Record<"light" | "dark", Theme> = {
       card: THEME.dark.card,
       notification: THEME.dark.destructive,
       primary: THEME.dark.primary,
-      text: THEME.dark.foregtheme.tsround,
+      text: THEME.dark.foreground,
     },
   },
 };
